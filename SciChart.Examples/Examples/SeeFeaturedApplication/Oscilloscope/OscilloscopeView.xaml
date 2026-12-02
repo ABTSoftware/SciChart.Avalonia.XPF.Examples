@@ -327,8 +327,7 @@
                 </ext:FlyoutMenuButton.PopupContent>
             </ext:FlyoutMenuButton>
 
-            <ToggleButton Command="{Binding SetDigitalLineCommand}"
-                          IsChecked="{Binding IsDigitalLine, Mode=OneWay}"
+            <ToggleButton IsChecked="{Binding IsDigitalLine, Mode=TwoWay}"
                           Style="{StaticResource DefaultToggleButtonStyle}"
                           ToolTipService.ToolTip="Toggle Digital Line">
                 <ext:ToolbarIcon Kind="SquareWave"

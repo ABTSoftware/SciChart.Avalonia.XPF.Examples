@@ -119,19 +119,11 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.UpdateScatter
             _rng = new Random(Seed);
             People = new Person[Population];
 
-#if !SILVERLIGHT 
             Parallel.For(0, People.Length, i =>
                 {
                     var pos = new Point(NextRandomDouble(), NextRandomDouble());
                     People[i] = NextRandomDouble() < VictimFraction ? (Person) new Victim(pos) : new Defender(pos);
                 });
-#else
-            for (int i = 0; i < People.Length; i++)
-            {
-                var pos = new Point(NextRandomDouble(), NextRandomDouble());
-                People[i] = NextRandomDouble() < VictimFraction ? (Person)new Victim(pos) : new Defender(pos);
-            }
-#endif
 
             for (int i = 0; i < People.Length; ++i)
             {

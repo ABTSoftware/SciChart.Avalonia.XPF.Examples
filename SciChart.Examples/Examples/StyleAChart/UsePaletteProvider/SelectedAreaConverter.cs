@@ -23,11 +23,7 @@ namespace SciChart.Examples.Examples.StyleAChart.UsePaletteProvider
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-#if !SILVERLIGHT
             return Binding.DoNothing;
-#else
-            return value;
-#endif
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

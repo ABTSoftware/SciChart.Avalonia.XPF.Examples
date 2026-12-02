@@ -14,14 +14,13 @@
 // expressed or implied.
 // *************************************************************************************
 using System;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Win32;
 using SciChart.Charting.Model.DataSeries;
 using SciChart.Core;
 using SciChart.Examples.ExternalDependencies.Common;
 using SciChart.Examples.ExternalDependencies.Data;
+using SciChart.Examples.ExternalDependencies.Helpers;
 
 namespace SciChart.Examples.Examples.ExportAChart.ScreenshotsChart
 {
@@ -75,85 +74,22 @@ namespace SciChart.Examples.Examples.ExportAChart.ScreenshotsChart
 
         private void ExportToPng(object sender, RoutedEventArgs e)
         {
-            if (GetAndCheckPath("PNG | *.png", out string filePath))
+            var saveFileName = PathHelper.BrowseFilePath(null, "PNG | *.png");
+
+            if (!string.IsNullOrEmpty(saveFileName))
             {
-                sciChart.ExportToFile(filePath, ExportType.Png, false);
+                sciChart.ExportToFile(saveFileName, ExportType.Png, false);
             }
         }
 
         private void ExportPngInMemory(object sender, RoutedEventArgs e)
         {
-            if (GetAndCheckPath("PNG | *.png", out string filePath))
+            var saveFileName = PathHelper.BrowseFilePath(null, "PNG | *.png");
+
+            if (!string.IsNullOrEmpty(saveFileName))
             {
-                sciChart.ExportToFile(filePath, ExportType.Png, false, new Size(2000, 1500));
+                sciChart.ExportToFile(saveFileName, ExportType.Png, false, new Size(2000, 1500));
             }
-        }
-
-        private static bool GetAndCheckPath(string filter, out string path)
-        {
-            var isValidPath = false;
-            var saveFileDialog = new SaveFileDialog
-            {
-                Filter = filter,
-                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
-            };
-
-            path = null;
-
-            while (true)
-            {
-                if (saveFileDialog.ShowDialog() == true)
-                {
-                    if (IsFileGoodForWriting(saveFileDialog.FileName))
-                    {
-                        path = saveFileDialog.FileName;
-                        isValidPath = true;
-                        break;
-                    }
-                    else
-                    {
-                        MessageBox.Show("File is inaccesible for writing or you can not create file in this location, please choose another one.");
-                    }
-                }
-                else
-                {
-                    break;
-                }
-            }
-
-            return isValidPath;
-        }
-
-        /// <summary>
-        /// Check if file is Good for writing
-        /// </summary>
-        /// <param name="filePath">File path</param>
-        /// <returns></returns>
-        public static bool IsFileGoodForWriting(string filePath)
-        {
-            FileStream stream = null;
-
-            try
-            {
-                stream = File.Open(filePath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.None);
-
-            }
-            catch (Exception)
-            {
-                //the file is unavailable because it is:
-                //still being written to
-                //or being processed by another thread
-                //or does not exist (has already been processed)
-                return false;
-            }
-            finally
-            {
-                stream?.Close();
-                stream?.Dispose();
-            }
-
-            //file is not locked
-            return true;
         }
     }
 }

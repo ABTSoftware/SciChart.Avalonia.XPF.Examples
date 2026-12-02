@@ -13,10 +13,11 @@
 // without any warranty. It is provided "AS IS" without warranty of any kind, either
 // expressed or implied.
 // *************************************************************************************
-using System.Runtime.InteropServices;
-using SciChart.Core.Utility;
+using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using SciChart.Core.Utility;
 
 namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
 {
@@ -36,6 +37,10 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                 {
                     _physicalMemory = GetLinuxPhysicalMemoryGB();
                 }
+                else if (SciChartRuntimeInfo.IsMacOSPlatform)
+                {
+                    _physicalMemory = GetMacOSPhysicalMemoryGB();
+                }
             }
             return _physicalMemory;
         }
@@ -46,9 +51,9 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
 
         private static long GetWindowsPhysicalMemoryGB()
         {
-            if (GetPhysicallyInstalledSystemMemory(out long kb))
+            if (GetPhysicallyInstalledSystemMemory(out long physicalMemoryInKBytes))
             {
-                return kb / 1024L / 1024L;
+                return physicalMemoryInKBytes / 1024L / 1024L;
             }
             return -1;
         }
@@ -61,11 +66,24 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                 {
                     // "MemTotal:   16384000 kB"
                     var parts = line.Split(' ').Select(p => p.Trim()).ToArray();
-                    if (parts.Length >= 2 && long.TryParse(parts[1], out long kb))
+                    if (parts.Length >= 2 && long.TryParse(parts[1], out long physicalMemoryInKBytes))
                     {
-                        return kb / 1024L / 1024L;
+                        return physicalMemoryInKBytes / 1024L / 1024L;
                     }
                 }
+            }
+            return -1;
+        }
+
+        [DllImport("libc", CharSet = CharSet.Ansi, SetLastError = true)]
+        private static extern int sysctlbyname(string name, out ulong oldp, ref IntPtr oldlenp, IntPtr newp, IntPtr newlen);
+    
+        private static long GetMacOSPhysicalMemoryGB()
+        {
+            var oldlenp = (IntPtr)sizeof(ulong);
+            if (sysctlbyname("hw.memsize", out ulong physicalMemoryInBytes, ref oldlenp, IntPtr.Zero, IntPtr.Zero) == 0)
+            {
+                return (long)physicalMemoryInBytes / 1024L / 1024L / 1024L;
             }
             return -1;
         }

@@ -19,13 +19,14 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
 using SciChart.Charting.Common.Helpers;
-#if !XPF
-using SciChart.Examples.Demo.Controls.BusyIndicator;
-#endif
 using SciChart.Examples.Demo.Helpers.Navigation;
 using SciChart.Examples.Demo.ViewModels;
 using SciChart.UI.Bootstrap;
 using Unity;
+
+#if !XPF
+using SciChart.Examples.Demo.Controls.BusyIndicator;
+#endif
 
 namespace SciChart.Examples.Demo.Helpers
 {
@@ -53,7 +54,6 @@ namespace SciChart.Examples.Demo.Helpers
                 // Shown before the work starts, since everything below runs synchronously on the UI thread
                 BusyIndicatorService.Instance.Show();
 #endif
-
                 var lastExamplePage = CurrentExample != null ? CurrentExample.Page as ExampleAppPage : null;
 
                 CurrentExample = example;

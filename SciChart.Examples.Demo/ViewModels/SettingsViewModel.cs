@@ -29,6 +29,7 @@ using SciChart.Charting.Visuals.TradeChart;
 using SciChart.Charting3D;
 using SciChart.Core.Utility;
 using SciChart.Data.Numerics.PointResamplers;
+using SciChart.Drawing.HighSpeedRasterizer;
 using SciChart.Drawing.VisualXcceleratorRasterizer;
 using SciChart.Examples.Demo.Common;
 using SciChart.Examples.Demo.Common.Converters;
@@ -41,9 +42,6 @@ using SciChart.UI.Reactive.Observability;
 
 #if !XPF
 using System.Threading.Tasks;
-using SciChart.Drawing.HighSpeedRasterizer;
-#else
-using SciChart.Drawing.XamlRasterizer;
 #endif
 
 namespace SciChart.Examples.Demo.ViewModels
@@ -105,17 +103,11 @@ namespace SciChart.Examples.Demo.ViewModels
             EnableResamplingCPlusPlus = true;
             EnableImpossibleMode = false;
 
-#if !XPF
-            IsSoftwareRendererVisible = true;
+            IsHighQualityRendererVisible = !SciChartRuntimeInfo.IsXPF;
             SelectedRenderer = IsHardwareAccelerated
                 ? typeof(VisualXcceleratorRenderSurface)
                 : typeof(HighSpeedRenderSurface);
-#else
-            IsSoftwareRendererVisible = false;
-            SelectedRenderer = IsHardwareAccelerated
-                ? typeof(VisualXcceleratorRenderSurface)
-                : typeof(XamlRenderSurface);
-#endif
+
             Observable.CombineLatest(
                     this.WhenPropertyChanged(x => x.UseAlternativeFillSource),
                     this.WhenPropertyChanged(x => x.EnableForceWaitForGPU),
@@ -196,10 +188,13 @@ namespace SciChart.Examples.Demo.ViewModels
                 .DisposeWith(this);
 
 #if SCICHART_DEVTOOLS
-            // Dev tools (dev builds only, never deployed): graphics backend and adapter selection. Created on
-            // the UI thread, as this constructor runs on a thread-pool thread
+            // Dev tools (dev builds only, never deployed): graphics backend and adapter selection, and the Dev Mode
+            // buttons (Test Suite). Created on the UI thread, as this constructor runs on a thread-pool thread
             Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
-                DevToolsSettings = DevTools.Graphics.GraphicsBackendSettingsView.Create(OnDevToolsEnginesRestarted)));
+            {
+                DevToolsSettings = DevTools.Graphics.GraphicsBackendSettingsView.Create(OnDevToolsEnginesRestarted);
+                DevToolsDevModeButtons = DevTools.DevModeButtons.Create();
+            }));
 #endif
 
             if (!SciChartRuntimeInfo.IsXPF)
@@ -274,6 +269,16 @@ public bool Use3DAANone
         /// built against the SciChart sources with the dev tools (SCICHART_DEVTOOLS).
         /// </summary>
         public object DevToolsSettings
+        {
+            get => GetDynamicValue<object>();
+            set => SetDynamicValue(value);
+        }
+
+        /// <summary>
+        /// The dev tools' buttons (Test Suite), shown in Developer Mode with the Demo's own Dev Mode buttons. Null unless
+        /// the Demo is built against the SciChart sources with the dev tools (SCICHART_DEVTOOLS).
+        /// </summary>
+        public object DevToolsDevModeButtons
         {
             get => GetDynamicValue<object>();
             set => SetDynamicValue(value);
@@ -399,7 +404,7 @@ public bool Use3DAANone
             set => SetDynamicValue(value);
         }
 
-        public bool IsSoftwareRendererVisible
+        public bool IsHighQualityRendererVisible
         {
             get => GetDynamicValue<bool>();
             set => SetDynamicValue(value);

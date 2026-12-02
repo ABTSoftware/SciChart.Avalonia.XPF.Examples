@@ -118,7 +118,7 @@
                                     <Setter.Value>
                                         <DataTemplate>
                                             <TextBlock FontSize="11"
-                                                       FontWeight="SemiBold"
+                                                       Style="{StaticResource HeadingTextBlockStyle}"
                                                        TextTrimming="CharacterEllipsis"
                                                        Text="{Binding Path=DataContext.Content, RelativeSource={RelativeSource FindAncestor, AncestorType=Button}}"/>
                                         </DataTemplate>
@@ -140,7 +140,7 @@
 
                     <StackPanel Orientation="Horizontal">
                         <icons:PackIconMaterial Kind="ArrowRightCircle" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                        <TextBlock Margin="5,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Switch Example"/>
+                        <TextBlock Margin="5,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Switch Example"/>
                     </StackPanel>
                 </Button>
 
@@ -157,7 +157,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="CommentQuoteOutline" Height="16" Width="16" Margin="0,2,0,0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Feedback"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Feedback"/>
                         </StackPanel>
                     </Button>
 
@@ -170,7 +170,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="ChartMultiline" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Example"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Example"/>
                         </StackPanel>
                     </ToggleButton>
 
@@ -183,7 +183,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="CodeTags" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Source Code"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Source Code"/>
                         </StackPanel>
                     </ToggleButton>
 
@@ -197,7 +197,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="ExportVariant" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Export Solution"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Export Solution"/>
                         </StackPanel>
                     </Button>
 
@@ -209,7 +209,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="Github" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="GitHub"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="GitHub"/>
                         </StackPanel>
                     </Button>
 
@@ -221,7 +221,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="FileDocumentOutline" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Documentation"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Documentation"/>
                         </StackPanel>
                     </Button>
 
@@ -234,7 +234,7 @@
 
                         <StackPanel Orientation="Horizontal">
                             <icons:PackIconMaterial Kind="Information" Height="16" Width="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Text="Info"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" FontSize="11" Style="{StaticResource HeadingTextBlockStyle}" Text="Info"/>
                         </StackPanel>
                     </ToggleButton>
                 </StackPanel>

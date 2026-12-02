@@ -14,30 +14,29 @@
 // expressed or implied.
 // *************************************************************************************
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using log4net;
+using log4net.Appender;
+using log4net.Layout;
+using log4net.Repository.Hierarchy;
+using SciChart.Charting;
 using SciChart.Charting.Visuals.RenderableSeries.Animations;
-#if !XPF
-using SciChart.Examples.Demo.Controls.BusyIndicator;
-#endif
 using SciChart.Examples.Demo.Helpers;
 using SciChart.Examples.Demo.Helpers.UsageTracking;
 using SciChart.Examples.ExternalDependencies.Common;
 using SciChart.Examples.ExternalDependencies.Controls.ExceptionView;
 using SciChart.UI.Bootstrap;
 using SciChart.UI.Bootstrap.Utility;
-using SciChart.Charting;
 using SciChart.UI.Reactive.Traits;
 using Unity;
 
-#if XPF
-using System.IO;
-using System.Xml;
-using log4net;
-using log4net.Config;
+#if !XPF
+using SciChart.Examples.Demo.Controls.BusyIndicator;
 #endif
 
 namespace SciChart.Examples.Demo
@@ -51,69 +50,68 @@ namespace SciChart.Examples.Demo
         private const string TestMode = "/UIAUTOMATIONTESTMODE";
         private const int SplashDelay = 3000;
 
-#if XPF
-        static App()
-        {
-            ConfigureLogging();
-        }
-#endif
-
         public App()
         {
             DispatcherUnhandledException += OnDispatcherUnhandledException;
 
+#if SCICHART_DEVTOOLS
+            // Dev tools only: the runtime licence key passed by the Demo Launcher, when it runs the Demo with a package
+            DevTools.SciChartBuildInfo.ApplyRuntimeKey();
+#endif
             InitializeResources();
         }
-
-#if XPF
-        /// <summary>
-        /// On XPF App.config is not deployed as SciChart.Examples.Demo.Xpf.dll.config (see SciChart.Examples.Demo.Xpf.csproj),
-        /// so log4net is configured from the log4net section of App.config, embedded as a resource. XmlConfigurator.Configure()
-        /// called by the SciChart.UI.Bootstrap logger then finds no section and leaves this configuration untouched.
-        /// The log file goes to the local application data folder of the platform.
-        /// </summary>
-        private static void ConfigureLogging()
-        {
-            try
-            {
-                using var stream = typeof(App).Assembly.GetManifestResourceStream("SciChart.Examples.Demo.App.config");
-                if (stream == null) return;
-
-                var document = new XmlDocument();
-                document.Load(stream);
-
-                if (document.DocumentElement?["log4net"] is XmlElement log4NetElement)
-                {
-                    // Create: on Linux ~/.local/share may not exist yet, and GetFolderPath would return "" (a path relative to the exe)
-                    var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create);
-                    var logFile = Path.Combine(appData, "SciChart", "SciChart.Examples.Demo.log");
-
-                    foreach (XmlElement file in log4NetElement.SelectNodes("appender/file"))
-                    {
-                        file.SetAttribute("value", logFile);
-                    }
-
-                    XmlConfigurator.Configure(LogManager.GetRepository(typeof(App).Assembly), log4NetElement);
-                }
-            }
-            catch
-            {
-                // The Demo runs without a log file
-            }
-        }
-#endif
 
         public static ILogFacade Log
         {
             get
             {
-                if (UIAutomationTestMode)
+                if (_log == null)
                 {
-                    _log ??= new ConsoleLogger();
-                }
-                else
-                {
-                    _log ??= LogManagerFacade.GetLogger(typeof(App));
+                    if (UIAutomationTestMode)
+                    {
+                        _log = new ConsoleLogger();
+                    }
+                    else
+                    {
+                        // XmlConfigurator.Configure is internally invoked  
+                        _log = LogManagerFacade.GetLogger(typeof(App));
+                        
+                        // 1. Define the pattern layout
+                        var patternLayout = new PatternLayout
+                        {
+                            ConversionPattern = "%date %-5level %logger - %message%newline"
+                        };
+                        patternLayout.ActivateOptions();
+
+                        // 2. Configure the rolling file appender
+                        // Windows: C:\Users\<USERNAME>\AppData\Local
+                        // Linux and MacOS: ~/.local/share (create if doesn't exist)
+                        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create);
+                    	var logFile = Path.Combine(appData, "SciChart", "SciChart.Examples.Demo.log");
+
+                        var rollingFileAppender = new RollingFileAppender
+                        {
+                            Name = "RollingFileAppender",
+                            File = logFile,
+                            AppendToFile = true,
+                            RollingStyle = RollingFileAppender.RollingMode.Size,
+                            MaxSizeRollBackups = 10,
+                            MaximumFileSize = "5MB",
+                            StaticLogFileName = true,
+                            Layout = patternLayout
+                        };
+                        
+                        // 3. Activate the appender's options
+                        rollingFileAppender.ActivateOptions();
+                        
+                        // 4. Attach the appender to the root logger hierarchy
+                        var hierarchy = (Hierarchy)LogManager.GetRepository();
+                        hierarchy.Root.AddAppender(rollingFileAppender);
+                        
+                        // 5. Update logging level threshold and state
+                        hierarchy.Root.Level = log4net.Core.Level.All;
+                        hierarchy.Configured = true;       
+                    }
                 }
                 return _log;
             }
@@ -130,7 +128,6 @@ namespace SciChart.Examples.Demo
             // The indicator is topmost, so it has to go before the modal exception dialog is shown
             BusyIndicatorService.Instance.HideImmediately();
 #endif
-
             Log.Error("An unhandled exception occurred. Showing view to user...", e.Exception);
 
             var mainWindowViewModel = ServiceLocator.Container?.Resolve<IMainWindowViewModel>();
@@ -188,7 +185,6 @@ namespace SciChart.Examples.Demo
             BusyIndicatorService.Instance.IsEnabled = !UIAutomationTestMode;
             BusyIndicatorService.Instance.Initialize();
 #endif
-
             try
             {
                 Thread.CurrentThread.Name = "UI Thread";
@@ -216,7 +212,16 @@ namespace SciChart.Examples.Demo
 #else
                 MainWindow = new MainWindowXpf();
 #endif
-                MainWindow.Show();
+#if SCICHART_DEVTOOLS
+                // Dev tools only: --testsuite-only opens the Test Suite without showing the Demo window
+                var isTestSuiteOnly = DevTools.TestSuite.TestSuiteLauncher.IsOnlyRequested(e.Args);
+#else
+                const bool isTestSuiteOnly = false;
+#endif
+                if (!isTestSuiteOnly)
+                {
+                    MainWindow.Show();
+                }
 
                 await Task.WhenAll(initTask, splashTask);
 
@@ -241,6 +246,17 @@ namespace SciChart.Examples.Demo
                 }
 
                 _bootstrapper.OnInitComplete();
+
+#if SCICHART_DEVTOOLS
+                // Dev tools only: tells a SciChart package (run by the Demo Launcher) from the source build
+                DevTools.SciChartBuildInfo.ShowVersionInTitle(MainWindow);
+
+                // Dev tools only: --testsuite opens the Test Suite, once the services its view models use are registered
+                if (DevTools.TestSuite.TestSuiteLauncher.IsRequested(e.Args))
+                {
+                    DevTools.TestSuite.TestSuiteLauncher.Show(shutdownOnClose: isTestSuiteOnly);
+                }
+#endif
             }
             catch (Exception ex)
             {
@@ -253,7 +269,6 @@ namespace SciChart.Examples.Demo
         protected override void OnExit(ExitEventArgs e)
         {
             base.OnExit(e);
-
 #if !XPF
             try
             {
@@ -264,7 +279,6 @@ namespace SciChart.Examples.Demo
                 Log.Error("Failed to shut down the busy indicator", ex);
             }
 #endif
-
             if (!UIAutomationTestMode)
             {
                 var usageCalc = ServiceLocator.Container.Resolve<IUsageCalculator>();
@@ -306,6 +320,12 @@ namespace SciChart.Examples.Demo
             {
                 Source = new Uri($"{AppConstants.DemoComponentPath}Resources/Styles/Controls.xaml", UriKind.RelativeOrAbsolute)
             });
-        }
+
+#if XPF
+            // SC-9855: Avalonia XPF 1.6.6 renders FontWeight="SemiBold" incorrectly on Linux/MacOS.
+            // We reset HeadingFontWeight to Normal for XPF build
+            Current.Resources["HeadingFontWeight"] = FontWeights.Normal;
+#endif
+        } 
     }
 }

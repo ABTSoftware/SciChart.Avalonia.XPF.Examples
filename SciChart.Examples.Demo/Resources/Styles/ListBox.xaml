@@ -174,14 +174,13 @@
 
                 <TextBlock Grid.Row="1"
                            FontSize="16"
-                           FontWeight="SemiBold"
                            Margin="10,0"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Text="{Binding TileDataContext.Title, Mode=OneWay}"
                            ToolTip="{Binding TileDataContext.Title, Mode=OneWay}"
-                           Foreground="{DynamicResource ExampleListItemForegroundBrush}" 
+                           Foreground="{DynamicResource ExampleListItemForegroundBrush}"
                            Style="{StaticResource GroupHeaderTextStyle}"/>
             </Grid>
         </Button>
@@ -256,7 +255,6 @@
                 </Viewbox>
                 <TextBlock Margin="10,0"
                            FontSize="16"
-                           FontWeight="SemiBold"
                            VerticalAlignment="Center"
                            Style="{StaticResource ExampleHeaderTextStyle}"
                            Text="{Binding Example.Title}"/>
@@ -265,7 +263,6 @@
             <TextBlock Grid.Row="1"
                        Grid.Column="0"
                        FontSize="14"
-                       FontWeight="SemiBold"
                        Margin="0,20,0,0"
                        HorizontalAlignment="Left"
                        Style="{StaticResource GroupHeaderTextStyle}"
@@ -281,7 +278,6 @@
             <TextBlock Grid.Row="1"
                        Grid.Column="1"
                        FontSize="14"
-                       FontWeight="SemiBold"
                        Margin="0,20,0,0"
                        HorizontalAlignment="Left"
                        Style="{StaticResource GroupHeaderTextStyle}"
@@ -297,7 +293,6 @@
             <TextBlock Grid.Row="1"
                        Grid.Column="2"
                        FontSize="14"
-                       FontWeight="SemiBold"
                        Margin="0,20,0,0"
                        HorizontalAlignment="Left"
                        Style="{StaticResource GroupHeaderTextStyle}"

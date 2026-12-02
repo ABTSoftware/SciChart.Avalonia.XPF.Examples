@@ -1,5 +1,4 @@
-<!-- In Xpf.Sdk 1.6.0, VxTextureBrush renders gradient colors incorrectly -->
-<Project Sdk="Xpf.Sdk/1.4.0-cibuild001853">
+<Project Sdk="Xpf.Sdk/1.6.6">
   <PropertyGroup>
     <RootNamespace>SciChart.Examples.Demo</RootNamespace>
     <OutputType>WinExe</OutputType>
@@ -11,7 +10,6 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DefineConstants>$(DefineConstants);XPF</DefineConstants>
     <OutputPath>bin\$(Configuration)</OutputPath>
-    <SciChartUsageServiceAddress>http://licensing.scichart.com</SciChartUsageServiceAddress>
   </PropertyGroup>
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="AvaloniaUI.Xpf.LicenseKey" Value="YOUR_LICENSE_KEY" />
@@ -21,13 +19,6 @@
 	     which is embedded in runtimeconfig.json and read by UsageClientConfiguration. -->
   <ItemGroup Condition="'$(SciChartUsageServiceAddress)' != ''">
     <RuntimeHostConfigurationOption Include="SciChart.Examples.Demo.UsageServiceAddress" Value="$(SciChartUsageServiceAddress)" />
-  </ItemGroup>
-  <!-- App.config is shared with the WPF demo. On .NET 6 binding redirects and supportedRuntime are ignored and the usage
-	     address comes from above, so don't emit SciChart.Examples.Demo.Xpf.dll.config next to the exe. Its log4net section
-	     is still needed: App.config is embedded instead, and App.ConfigureLogging reads that section from the resource. -->
-  <ItemGroup>
-    <None Remove="App.config" />
-    <EmbeddedResource Include="App.config" LogicalName="SciChart.Examples.Demo.App.config" />
   </ItemGroup>
   <ItemGroup>
     <Page Remove="MainWindow.xaml*" />
@@ -103,6 +94,6 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <PackageReference Include="SciChart.Avalonia.XPF" Version="3.0.0.10777" />
+    <PackageReference Include="SciChart.Avalonia.XPF" Version="3.5.0.10849" />
   </ItemGroup>
 </Project>

@@ -60,8 +60,11 @@
         <s:SciChartSurface x:Name="ChartSurface1"
                            Grid.Row="0"
                            Grid.Column="1"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="VisualXcceleratorRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+                           
+            <s:SciChartSurface.RenderSurface>
+                <s:VisualXcceleratorRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
 
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->
@@ -107,8 +110,11 @@
         <s:SciChartSurface x:Name="ChartSurface2"
                            Grid.Row="0"
                            Grid.Column="2"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="XamlRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+                           
+            <s:SciChartSurface.RenderSurface>
+                <s:XamlRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
             
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->

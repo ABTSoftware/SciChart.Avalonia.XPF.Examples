@@ -232,11 +232,10 @@
                 </Border.Background>
 
                 <TextBlock Margin="10"
-                           VerticalAlignment="Bottom" 
-                           HorizontalAlignment="Center"                          
-                           FontWeight="SemiBold"
+                           VerticalAlignment="Bottom"
+                           HorizontalAlignment="Center"
                            Text="{Binding Title, Mode=OneWay}"
-                           Style="{StaticResource DefaultTextStyle}"/>
+                           Style="{StaticResource ShowcaseTileTitleTextStyle}"/>
             </Border>
         </Grid>
         <DataTemplate.Triggers>

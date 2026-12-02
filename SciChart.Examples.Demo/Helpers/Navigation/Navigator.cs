@@ -20,13 +20,14 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Unity;
 using SciChart.Charting.HistoryManagers;
-#if !XPF
-using SciChart.Examples.Demo.Controls.BusyIndicator;
-#endif
 using SciChart.Examples.Demo.Helpers.UsageTracking;
 using SciChart.Examples.Demo.ViewModels;
 using SciChart.UI.Bootstrap;
 using ActionCommand = SciChart.Charting.Common.Helpers.ActionCommand;
+
+#if !XPF
+using SciChart.Examples.Demo.Controls.BusyIndicator;
+#endif
 
 namespace SciChart.Examples.Demo.Helpers.Navigation
 {
@@ -289,7 +290,6 @@ namespace SciChart.Examples.Demo.Helpers.Navigation
             }
 
             _usageCalculator.UpdateUsage(CurrentExample);
-
 #if !XPF
             // Outside the view != null check, so that a failed navigation also clears the indicator
             BusyIndicatorService.Instance.HideWhenRendered();

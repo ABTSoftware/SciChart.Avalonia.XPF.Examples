@@ -13,6 +13,10 @@
 // without any warranty. It is provided "AS IS" without warranty of any kind, either
 // expressed or implied.
 // *************************************************************************************
+#if XPF
+using SciChart.Core.Utility;
+#endif
+
 namespace SciChart.Examples
 {
     /// <summary>
@@ -25,7 +29,11 @@ namespace SciChart.Examples
 #if XPF
 		public static string GithubRootUrl => "https://github.com/ABTSoftware/SciChart.Avalonia.XPF.Examples/";	
 		public static string GithubExampleRootUrl => "https://github.com/ABTSoftware/SciChart.Avalonia.XPF.Examples/tree/main/SciChart.Examples/Examples/";	
-		public static string ReleaseArticle => "https://www.scichart.com/scichart-for-avalonia-xpf-v3-0-released/";
+		public static string ReleaseArticle =>
+            SciChartRuntimeInfo.IsWindowsPlatform ? "https://www.scichart.com/scichart-for-avalonia-xpf-v3-5-released/" :
+            SciChartRuntimeInfo.IsLinuxPlatform ? "https://www.scichart.com/scichart-for-avalonia-xpf-v3-5-released/" :
+            SciChartRuntimeInfo.IsMacOSPlatform ? "https://www.scichart.com/scichart-for-avalonia-xpf-v3-5-released/" :
+            null;
 #else
         public static string GithubRootUrl => "https://github.com/ABTSoftware/SciChart.Wpf.Examples/tree/SciChart_v9_Dev";
         public static string GithubExampleRootUrl => "https://github.com/ABTSoftware/SciChart.Wpf.Examples/tree/SciChart_v9_Dev/Examples/SciChart.Examples/Examples";

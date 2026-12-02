@@ -20,12 +20,12 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-using Unity;
 using SciChart.Core.Utility;
 using SciChart.Drawing.Extensions;
 using SciChart.Examples.Demo.Helpers.Navigation;
-using SciChart.Examples.Demo.Helpers.ProjectExport;
+using SciChart.Examples.ExternalDependencies.Helpers;
 using SciChart.UI.Bootstrap;
+using Unity;
 
 namespace SciChart.Examples.Demo.Helpers.HtmlExport
 {
@@ -54,7 +54,7 @@ namespace SciChart.Examples.Demo.Helpers.HtmlExport
 
         private static bool GetPathForExport()
         {
-            var basePath = DirectoryHelper.GetPathForExport(DefaultExportPath);
+            var basePath = PathHelper.BrowseDirectoryPath(DefaultExportPath);
             if(string.IsNullOrEmpty(basePath)) return false;
 
             ExportPath =  basePath + "\\" + FolderName + "\\";
@@ -65,6 +65,8 @@ namespace SciChart.Examples.Demo.Helpers.HtmlExport
 
         public static void ExportExamplesToHtml(IModule module)
         {
+            if (SciChartRuntimeInfo.IsXPF) return;
+
             var enumerator = module.Examples.Select(x => x.Value).GetEnumerator();
             
             if(!GetPathForExport()) return;
@@ -145,6 +147,8 @@ namespace SciChart.Examples.Demo.Helpers.HtmlExport
 
         public static void ExportExampleToHtml(Example example, bool isUniqueExport = true)
         {
+            if (SciChartRuntimeInfo.IsXPF) return;
+
             if (isUniqueExport)
             {
                 if (!GetPathForExport())

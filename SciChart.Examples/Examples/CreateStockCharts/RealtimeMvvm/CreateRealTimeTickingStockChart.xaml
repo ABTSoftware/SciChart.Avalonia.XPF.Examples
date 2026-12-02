@@ -147,7 +147,6 @@
                 <s:IndexDateTimeAxis>
                     <s:IndexDateTimeAxis.Style>
                         <Style TargetType="s:IndexDateTimeAxis">
-                            <Setter Property="GrowBy" Value="0, 0.1" />
                             <Setter Property="DrawMinorGridLines" Value="False" />
                             <Setter Property="DrawMajorBands" Value="True" />
                             <Setter Property="VisibleRange" Value="{Binding XVisibleRange, Mode=TwoWay}" />

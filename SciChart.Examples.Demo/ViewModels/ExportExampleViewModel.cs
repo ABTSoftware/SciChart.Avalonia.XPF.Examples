@@ -16,11 +16,11 @@
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using SciChart.Charting.Common.Helpers;
 using SciChart.Core.Utility;
 using SciChart.Examples.Demo.Helpers;
 using SciChart.Examples.Demo.Helpers.ProjectExport;
+using SciChart.Examples.ExternalDependencies.Helpers;
 using SciChart.UI.Reactive.Observability;
 
 namespace SciChart.Examples.Demo.ViewModels
@@ -43,21 +43,14 @@ namespace SciChart.Examples.Demo.ViewModels
 
             SelectExportPathCommand = new ActionCommand(() =>
             {
-                var dialog = new FolderBrowserDialog();
-                if (dialog.ShowDialog() == DialogResult.OK)
-                {
-                    ExportPath = dialog.SelectedPath;
-                }
+                ExportPath = PathHelper.BrowseDirectoryPath(null, false);
             });
 
             SelectLibraryCommand = new ActionCommand(() =>
             {
-                var dialog = new FolderBrowserDialog();
-                if (dialog.ShowDialog() == DialogResult.OK)
-                {
-                    LibrariesPath = dialog.SelectedPath;
-                }
-            });
+                LibrariesPath = PathHelper.BrowseDirectoryPath(null, false);
+
+            }, () => !IsXpfExport);
 
             ExportCommand = new ActionCommand(async () =>
             {
@@ -269,9 +262,9 @@ namespace SciChart.Examples.Demo.ViewModels
 
         private string ValidateExportPath()
         {
-            if (DirectoryHelper.IsValidDirectoryPath(ExportPath, out string error))
+            if (PathHelper.IsValidPath(ExportPath, out string error))
             {
-                DirectoryHelper.HasWriteAccessToDirectory(ExportPath, out error);
+                PathHelper.HasWriteAccessToPath(ExportPath, out error);
             }
 
             return error;
@@ -281,7 +274,7 @@ namespace SciChart.Examples.Demo.ViewModels
         {
             string error = null;
 
-            if (IsFolderPath && DirectoryHelper.IsValidDirectoryPath(LibrariesPath, out error))
+            if (IsFolderPath && PathHelper.IsValidPath(LibrariesPath, out error))
             {
                 if (!ExportExampleHelper.SearchForCoreAssemblies(LibrariesPath))
                 {

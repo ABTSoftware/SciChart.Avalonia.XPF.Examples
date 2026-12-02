@@ -61,8 +61,11 @@
         <s:SciChartSurface x:Name="ChartSurface1"
                            Grid.Row="0"
                            Grid.Column="1"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="HighSpeedRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+
+            <s:SciChartSurface.RenderSurface>
+                <s:HighSpeedRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
 
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->
@@ -86,6 +89,7 @@
             <s:SciChartSurface.XAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedXVisibleRange, Mode=TwoWay}" />
             </s:SciChartSurface.XAxis>
+
             <s:SciChartSurface.YAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedYVisibleRange, Mode=TwoWay}"/>
             </s:SciChartSurface.YAxis>
@@ -108,8 +112,11 @@
         <s:SciChartSurface x:Name="ChartSurface2"
                            Grid.Row="0"
                            Grid.Column="2"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="HighQualityRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+
+            <s:SciChartSurface.RenderSurface>
+                <s:HighQualityRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
 
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->
@@ -133,6 +140,7 @@
             <s:SciChartSurface.XAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedXVisibleRange, Mode=TwoWay}" />
             </s:SciChartSurface.XAxis>
+
             <s:SciChartSurface.YAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedYVisibleRange, Mode=TwoWay}"/>
             </s:SciChartSurface.YAxis>
@@ -155,8 +163,11 @@
         <s:SciChartSurface x:Name="ChartSurface3"
                            Grid.Row="1"
                            Grid.Column="1"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="VisualXcceleratorRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+            
+            <s:SciChartSurface.RenderSurface>
+                <s:VisualXcceleratorRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
 
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->
@@ -197,13 +208,16 @@
                                   Y1="0.5" />
             </s:SciChartSurface.Annotations>
         </s:SciChartSurface>
-
+        
         <!--  Render SciChart using Xaml Render Surface  -->
         <s:SciChartSurface x:Name="ChartSurface4"
                            Grid.Row="1"
                            Grid.Column="2"
-                           ViewportManager="{Binding ViewportManager, Mode=OneWay}"
-                           s:RenderSurfaceExtensions.RenderSurfaceType="XamlRenderSurface">
+                           ViewportManager="{Binding ViewportManager, Mode=OneWay}">
+
+            <s:SciChartSurface.RenderSurface>
+                <s:XamlRenderSurface/>
+            </s:SciChartSurface.RenderSurface>
             
             <s:SciChartSurface.RenderableSeries>
                 <!--  Toggle Line and MountainSeries visibility bound to same data via the toggle buttons  -->
@@ -227,6 +241,7 @@
             <s:SciChartSurface.XAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedXVisibleRange, Mode=TwoWay}" />
             </s:SciChartSurface.XAxis>
+
             <s:SciChartSurface.YAxis>
                 <s:NumericAxis VisibleRange="{Binding SharedYVisibleRange, Mode=TwoWay}"/>
             </s:SciChartSurface.YAxis>

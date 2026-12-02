@@ -62,7 +62,7 @@ namespace SciChart.Examples.Examples.CreateStockCharts.RealtimeMvvm
             var ds1 = new XyDataSeries<DateTime, double> {SeriesName = "50-Period SMA"};
             _seriesViewModels.Add(new LineRenderableSeriesViewModel {DataSeries = ds1, StyleKey = "LineStyle"});
 
-            // Append 150 historical bars to data series
+            // Append 100 historical bars to data series
             var prices = _marketDataService.GetHistoricalData(100);
 
             ds0.Append(prices.Select(x => x.DateTime),
@@ -72,6 +72,8 @@ namespace SciChart.Examples.Examples.CreateStockCharts.RealtimeMvvm
                 prices.Select(x => x.Close));
 
             ds1.Append(prices.Select(x => x.DateTime), prices.Select(y => _sma50.Push(y.Close).Current));
+                        
+            XVisibleRange = new DateRange(ds0.XMin.ToDateTime(), ds0.XMax.ToDateTime().AddMinutes(40));
 
             StrokeThicknesses = new[] {1, 2, 3, 4, 5};
             SeriesStyles = new[] {"OHLC", "Candlestick", "Line", "Mountain"};
@@ -89,9 +91,7 @@ namespace SciChart.Examples.Examples.CreateStockCharts.RealtimeMvvm
                 OnPropertyChanged("SeriesViewModels");
             }
         }
-
-        public ICommand TickCommand => new ActionCommand(() => OnNewPrice(_marketDataService.GetNextBar()));
-        
+  
         public ICommand StartUpdatesCommand => new ActionCommand(() => _marketDataService.SubscribePriceUpdate(OnNewPrice)); 
 
         public ICommand StopUpdatesCommand => new ActionCommand(() => _marketDataService.ClearSubscriptions());
@@ -226,7 +226,7 @@ namespace SciChart.Examples.Examples.CreateStockCharts.RealtimeMvvm
             // Ensure only one update processed at a time from multi-threaded timer
             lock (_tickLocker)
             {
-                // Update the last price, or append? 
+                // Update the last price, or append?
                 var ds0 = (IOhlcDataSeries<DateTime, double>) _seriesViewModels[0].DataSeries;
                 var ds1 = (IXyDataSeries<DateTime, double>) _seriesViewModels[1].DataSeries;
 
@@ -240,18 +240,18 @@ namespace SciChart.Examples.Examples.CreateStockCharts.RealtimeMvvm
                     ds0.Append(price.DateTime, price.Open, price.High, price.Low, price.Close);
                     ds1.Append(price.DateTime, _sma50.Push(price.Close).Current);
 
-                    // If the latest appending point is inside the viewport (i.e. not off the edge of the screen)
-                    // then scroll the viewport 1 bar, to keep the latest bar at the same place
-                    if (XVisibleRange.Max > ds0.XMax.ToDateTime())
-                    {
-                        var existingRange = _xVisibleRange;
-                        var newRange = new DateRange(existingRange.Min.AddMinutes(5), existingRange.Max.AddMinutes(5));
-                        XVisibleRange = newRange;
-                    }
+                    // Scroll the viewport (keeping its width) so that its right edge is always 40 min (apx. 8 bars of
+                    // 5 min) past the latest bar. Delta (dt) is the signed distance from the viewport's right edge to the
+                    // latest bar: positive if the bar is off-screen to the right, negative if it is inside the viewport.
+                    var visibleRange = XVisibleRange;
+                    var dataRangeMax = ds0.XMax.ToDateTime();
+                    var dt = (dataRangeMax - visibleRange.Max).TotalMinutes + 40;
+                                
+                    XVisibleRange = new DateRange(visibleRange.Min.AddMinutes(dt), visibleRange.Max.AddMinutes(dt));
                 }
 
                 _lastPrice = price;
             }
-        }      
+        }
     }
 }

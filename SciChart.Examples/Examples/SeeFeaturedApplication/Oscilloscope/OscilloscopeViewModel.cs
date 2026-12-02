@@ -44,7 +44,7 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
         private IXyDataSeries<double, double> _series0;
         private string _selectedDataSource;
 
-        private bool _isDigitalLine = true;
+        private bool _isDigitalLine;
         private bool _canExecuteRollover;
 
         private Timer _timer;
@@ -56,17 +56,12 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
 
         public OscilloscopeViewModel()
         {
-            // For chart data setup, see OnExampleEnter()
             StartCommand = new ActionCommand(OnExampleEnter);
             StopCommand = new ActionCommand(OnExampleExit);
-
-            SetDigitalLineCommand = new ActionCommand(() => IsDigitalLine = !IsDigitalLine);
         }
 
         public ICommand StartCommand { get; }
         public ICommand StopCommand { get; }
-
-        public ICommand SetDigitalLineCommand { get; }
 
         public bool IsRolloverSelected
         {
@@ -126,10 +121,12 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
                     return;
                 }
 
-                _selectedDataSource = value;
-
                 lock (_tickLocker)
                 {
+                    // Must be assigned under the lock, together with _series0,
+                    // so OnTick never sees a data source that doesn't match the series
+                    _selectedDataSource = value;
+
                     if (_selectedDataSource == "Lissajous")
                     {
                         // For Lissajous plots, we must use an UnsortedXyDataSeries 
@@ -141,9 +138,7 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
                             AcceptsUnsortedData = true
                         };
 
-                        IsDigitalLine = false;
                         SeriesResamplingMode = ResamplingMode.None;
-
                         CanExecuteRollover = false;
                         IsRolloverSelected = false;
                     }
@@ -154,9 +149,7 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
                         _phaseIncrement = Math.PI * 0.1;
                         _series0 = new XyDataSeries<double, double>();
 
-                        IsDigitalLine = true;
                         SeriesResamplingMode = ResamplingMode.MinMax;
-
                         CanExecuteRollover = true;
                     }
 
@@ -170,6 +163,7 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
                     DoubleSeries initialData = _selectedDataSource == "Lissajous"
                         ? DataManager.Instance.GetLissajousCurve(0.12, _phase1, _phase0, LissajousPointCount)
                         : DataManager.Instance.GetFourierSeries(2.0, _phase0, FourierPointCount);
+
                     _series0.Append(initialData.XData, initialData.YData);
 
                     ChartData = _series0;
@@ -303,7 +297,12 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
         // Setup start condition when the example enters
         public void OnExampleEnter()
         {
-            ChartData = new XyDataSeries<double, double>();
+            // Stop any timer that is still running
+            OnExampleExit();
+
+            // Reset to always rebuild the series
+            _selectedDataSource = null;
+
             SelectedDataSource = "Fourier Series";
             IsCursorSelected = true;
 
@@ -316,8 +315,16 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
         {
             lock (_tickLocker)
             {
+                var series = _series0;
+
+                // A tick may still arrive after the timer was stopped
+                if (_timer == null || series == null)
+                {
+                    return;
+                }
+
                 // Get new data
-                DoubleSeries dataSource = SelectedDataSource == "Lissajous"
+                DoubleSeries dataSource = _selectedDataSource == "Lissajous"
                     ? DataManager.Instance.GetLissajousCurve(0.12, _phase1, _phase0, LissajousPointCount)
                     : DataManager.Instance.GetFourierSeries(2.0, _phase0, FourierPointCount);
 
@@ -328,11 +335,13 @@ namespace SciChart.Examples.Examples.SeeFeaturedApplication.Oscilloscope
                 var srcX = dataSource.XData;
                 var srcY = dataSource.YData;
 
-                using (_series0.SuspendUpdates())
+                using (series.SuspendUpdates())
                 {
-                    var xValues = _series0.XValues;
-                    var yValues = _series0.YValues;
-                    for (int i = 0; i < srcX.Count; i++)
+                    var xValues = series.XValues;
+                    var yValues = series.YValues;
+                    int count = Math.Min(srcX.Count, xValues.Count);
+
+                    for (int i = 0; i < count; i++)
                     {
                         xValues[i] = srcX[i];
                         yValues[i] = srcY[i];

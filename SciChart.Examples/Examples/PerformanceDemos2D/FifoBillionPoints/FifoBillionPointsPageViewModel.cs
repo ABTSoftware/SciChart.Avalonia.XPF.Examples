@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
 using SciChart.Charting.Common.Helpers;
@@ -37,6 +38,9 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
 
         private RenderSyncedTimer _timer;
         private PointCount _selectedPointCount;
+
+        private CancellationTokenSource _tokenSource;
+        private Task<List<IRenderableSeriesViewModel>> _createSeriesTask;
 
         private const int AppendCount = 10_000; // The number of points to append per timer tick
         private const int TimerIntervalMs = 10; // Interval of timer tick 
@@ -153,7 +157,10 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                     ViewportManager.RenderSurface,
                     OnTimerTick);
 
-                if (IsRunning) _timer.Start();
+                if (IsRunning)
+                {
+                    _timer.Start();
+                }
             }
         }
 
@@ -172,24 +179,61 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                     var seriesCount = SelectedPointCount.SeriesCount;
                     var pointCount = SelectedPointCount.PointsCount;
 
-                    LoadingMessage = $"Generating {SelectedPointCount.DisplayName} Points...";
+                    _tokenSource.SafeDispose();
+                    _tokenSource = new CancellationTokenSource();
 
-                    var series = await CreateSeriesAsync(seriesCount, pointCount);
-                    using (ViewportManager.ParentSurface.SuspendUpdates())
+                    // Cache the token, the source is disposed as soon as this method unwinds
+                    var token = _tokenSource.Token;
+
+                    try
                     {
-                        series.ForEachDo(x => Series.Add(x));
-                    }
+                        LoadingMessage = $"Generating {SelectedPointCount.DisplayName} Points...";
 
-                    LoadingMessage = null;
+                        _createSeriesTask = CreateSeriesAsync(seriesCount, pointCount, token);
+                        var series = await _createSeriesTask;
+
+                        // Stop may have been requested after the last point was generated,
+                        // in which case the data must be released rather than displayed
+                        if (token.IsCancellationRequested)
+                        {
+                            await ReleaseSeriesAsync(series);
+
+                            IsRunning = false;
+                            IsStopped = true;
+
+                            return;
+                        }
+
+                        using (ViewportManager.ParentSurface.SuspendUpdates())
+                        {
+                            series.ForEachDo(Series.Add);
+                        }
+
+                        IsStopped = false;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        IsRunning = false;
+                        IsStopped = true;
+
+                        // Do not start the timer, there is nothing to append to
+                        return;
+                    }
+                    finally
+                    {
+                        LoadingMessage = null;
+
+                        _tokenSource.SafeDispose();
+                        _tokenSource = null;
+                        _createSeriesTask = null;
+                    }
                 }
 
-                IsStopped = false;
-
-                _timer.Start();
+                _timer?.Start();
             }
         }
 
-        private async Task<List<IRenderableSeriesViewModel>> CreateSeriesAsync(int seriesCount, int pointCount)
+        private Task<List<IRenderableSeriesViewModel>> CreateSeriesAsync(int seriesCount, int pointCount, CancellationToken token)
         {
             var seriesColors = new Color[]
             {
@@ -201,13 +245,17 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                 ColorUtil.FromUInt(0xFF364BA0),
             };
 
-            return await Task.Run(() =>
+            return Task.Run(() =>
             {
                 // Create N series of M points async. Return to calling code to set on the chart 
                 IRenderableSeriesViewModel[] series = new IRenderableSeriesViewModel[seriesCount];
 
+                // Passing the token to ParallelOptions makes cancellation surface as a single
+                // OperationCanceledException instead of being wrapped in an AggregateException
+                var parallelOptions = new ParallelOptions { CancellationToken = token };
+
                 // We generate data in parallel as just generating 1,000,000,000 points takes a long time no matter how fast your chart is! 
-                Parallel.For(0, seriesCount, i =>
+                Parallel.For(0, seriesCount, parallelOptions, i =>
                 {
                     // Temporary buffer for fast filling of DataSeries
                     var xBuffer = new float[AppendCount];
@@ -239,6 +287,9 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                     int yOffset = i * 2;
                     for (int j = 0; j < pointCount; j += AppendCount)
                     {
+                        // Checked once per appended block, a check per point would dominate the generation time
+                        token.ThrowIfCancellationRequested();
+
                         for (int k = 0; k < AppendCount; k++)
                         {
                             xBuffer[k] = j + k;
@@ -257,7 +308,8 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
                 });
 
                 return series.ToList();
-            });
+
+            }, token);
         }
 
         private static Color GetRandomColor()
@@ -265,7 +317,7 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
             return Color.FromRgb(Rand.NextByte(55), Rand.NextByte(55), Rand.NextByte(55));
         }
 
-        private string GetPerformanceWarnings()
+        private static string GetPerformanceWarnings()
         {
 #if DEBUG
             // Debug mode is the cause of all performance woes. Try release mode?
@@ -293,39 +345,54 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
             IsRunning = false;
             IsStopped = false;
 
-            _timer.Stop();
+            _timer?.Stop();
             ViewportManager.ZoomExtentsX();
         }
 
         private async void OnStop()
         {
+            _timer?.Stop();
+
+            // If the series are still being generated, only request cancellation here. OnRun unwinds
+            // the rest, including disposing the token source once the workers stopped reading it
+            if (_createSeriesTask?.IsCompleted == false)
+            {
+                LoadingMessage = "Canceling...";
+                _tokenSource?.Cancel();
+                return;
+            }
+
             if (!IsStopped)
             {
-                _timer.Stop();
-
                 IsRunning = false;
                 IsStopped = true;
 
-                LoadingMessage = "Releasing memory...";
-
-                var series = Series;
+                // Copy before clearing, Series is the very collection we are about to release
+                var series = Series.ToList();
                 Series.Clear();
-
-                // Release memory
-                await Task.Run(() =>
-                {
-                    series.ForEachDo(x =>
-                    {
-                        x.DataSeries.Clear(true);
-                        x.DataSeries = null;
-                    });
-                });
+                await ReleaseSeriesAsync(series);
             }
 
-            // For example purposes, we're including GC.Collect. We don't recommend you do this in a production app
-            await Task.Run(()=>GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced));
-
             LoadingMessage = null;
+        }
+
+        private async Task ReleaseSeriesAsync(IEnumerable<IRenderableSeriesViewModel> series)
+        {
+            LoadingMessage = "Releasing memory...";
+
+            await Task.Run(() => ReleaseSeries(series));
+        }
+
+        private static void ReleaseSeries(IEnumerable<IRenderableSeriesViewModel> series)
+        {
+            series.ForEachDo(x =>
+            {
+                x.DataSeries.Clear(true);
+                x.DataSeries = null;
+            });
+
+            // For example purposes, we're including GC.Collect. We don't recommend you do this in a production app
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
         }
 
         /// <summary>
@@ -333,18 +400,29 @@ namespace SciChart.Examples.Examples.PerformanceDemos2D.FifoBillionPoints
         /// </summary>
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
+            // Everything held here is managed, so there is nothing to do on the finalizer thread
+            if (!disposing) return;
+
+            // Cancel a generation that is still in flight. Dispose cannot await, so the async Stop path is not used
+            if (_createSeriesTask?.IsCompleted == false)
             {
-                OnStop();
+                _tokenSource?.Cancel();
+            }
+
+            var series = Series.ToList();
+            Series.Clear();
+
+            if (series.Count > 0)
+            {
+                Task.Run(() => ReleaseSeries(series));
             }
 
             if (_timer != null)
             {
                 _timer.Stop();
                 _timer.Dispose();
+                _timer = null;
             }
-
-            _timer = null;
         }
 
         private void OnTimerTick()

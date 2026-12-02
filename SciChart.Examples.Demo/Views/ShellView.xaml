@@ -172,7 +172,7 @@
                 <TextBlock Grid.Column="0"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
-                           ToolTipService.ToolTip="When available, SciChart will use DirectX/OpenGL Hardware Acceleration.">
+                           ToolTipService.ToolTip="When available, SciChart will use GPU Hardware Acceleration.">
                     <Run Text="Hardware Acceleration:" Foreground="{DynamicResource MetroWindowTitleBrush}" />
                     <Run Text="{Binding VXHardwareAcceleration, Mode=OneWay}" Foreground="{DynamicResource HyperlinkForegroundBrush}" />
                 </TextBlock>

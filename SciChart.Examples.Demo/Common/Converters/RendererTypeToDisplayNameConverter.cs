@@ -16,12 +16,12 @@
 using System;
 using System.Globalization;
 using System.Windows.Data;
+using SciChart.Drawing.HighSpeedRasterizer;
 using SciChart.Drawing.VisualXcceleratorRasterizer;
 using SciChart.Drawing.XamlRasterizer;
 
 #if !XPF
 using SciChart.Drawing.HighQualityRasterizer;
-using SciChart.Drawing.HighSpeedRasterizer;
 #endif
 
 namespace SciChart.Examples.Demo.Common.Converters
@@ -45,8 +45,8 @@ namespace SciChart.Examples.Demo.Common.Converters
                 {
 #if !XPF
                     case "HighQualityRenderSurface": return typeof(HighQualityRenderSurface);
-                    case "HighSpeedRenderSurface": return typeof(HighSpeedRenderSurface);
 #endif
+                    case "HighSpeedRenderSurface": return typeof(HighSpeedRenderSurface);
                     case "XamlRenderSurface": return typeof(XamlRenderSurface);
                     case "VisualXcceleratorRenderSurface": return typeof(VisualXcceleratorRenderSurface);
                 }

@@ -22,6 +22,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using SciChart.Charting.Common.Extensions;
 using SciChart.Core.Utility;
+using SciChart.Examples.ExternalDependencies.Helpers;
 
 namespace SciChart.Examples.Demo.Helpers.ProjectExport
 {
@@ -165,22 +166,6 @@ namespace SciChart.Examples.Demo.Helpers.ProjectExport
                     }
                 }
 
-                /*
-                if (isXpfExport && !string.IsNullOrEmpty(libsPath))
-                {
-                    var assemblyDirPath = SciChartRuntimeInfo.GetAssemblyDirectoryPath();
-                    var sourceDirPath = Path.GetFullPath(assemblyDirPath);
-
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Debug", "win-x64");
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Debug", "win-x86");
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Debug", "linux-x64");
-
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Release", "win-x64");
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Release", "win-x86");
-                    CopyNativeLibs(sourceDirPath, exportDirPath, "Release", "linux-x64");
-                }
-                */
-
                 return projectName;
             }
             catch
@@ -188,59 +173,6 @@ namespace SciChart.Examples.Demo.Helpers.ProjectExport
                 return null;
             }
         }
-
-        /*
-        private static void CopyNativeLibs(string sourcePath, string exportPath, string config, string runtime)
-        {
-            var nativeLibNames = new List<string>();
-            var nativeLibPaths = new List<string>();
-
-            if (runtime.Contains("win"))
-            {
-                nativeLibNames.Add("AbtLicensingNative.dll");
-                nativeLibNames.Add("VXccelEngine2D.dll");
-                nativeLibNames.Add("VXccelEngine3D.dll");
-                nativeLibNames.Add("D3DCompiler_47.dll");
-                nativeLibNames.Add("glew32.dll");
-            }
-            else if (runtime.Contains("linux"))
-            {
-                nativeLibNames.Add("AbtLicensingNative.so");
-                nativeLibNames.Add("VXccelEngine2D.so");
-                nativeLibNames.Add("VXccelEngine3D.so");
-            }
-
-            foreach (var libName in nativeLibNames)
-            {
-                var paths = new[]
-                {
-                    Path.Combine(sourcePath, "runtimes", runtime, "native", libName),
-                    Path.Combine(sourcePath, libName)
-                };
-
-                var nativeLibPath = paths.FirstOrDefault(File.Exists);
-
-                if (!string.IsNullOrEmpty(nativeLibPath))
-                {
-                    nativeLibPaths.Add(nativeLibPath);
-                }
-            }
-
-            if (nativeLibPaths.Any())
-            {
-                var nativeDestPath = Path.Combine(exportPath, "bin", config, "net6.0-windows", "runtimes", runtime, "native");
-
-                Directory.CreateDirectory(nativeDestPath);
-
-                foreach (var libPath in nativeLibPaths)
-                {
-                    var libName = Path.GetFileName(libPath);
-
-                    File.Copy(libPath, Path.Combine(nativeDestPath, libName), true);
-                }
-            }
-        }
-        */
 
         private static string GetFileNameFromNs(string fullName)
         {
@@ -378,7 +310,7 @@ namespace SciChart.Examples.Demo.Helpers.ProjectExport
         {
             var sourceFiles = example.SourceFiles;
 
-            var viewName = DirectoryHelper.GetFileNameFromPath(example.Page.Uri);
+            var viewName = PathHelper.GetFileNameFromPath(example.Page.Uri);
             var xamlFile = sourceFiles.Where(p => p.Key.EndsWith(".xaml")).FirstOrDefault(x => x.Key == viewName);
 
             var ns = GetExampleNamespace(xamlFile.Value, out string fileName);

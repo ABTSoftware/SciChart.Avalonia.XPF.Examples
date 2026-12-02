@@ -28,9 +28,9 @@ namespace SciChart.Examples.Demo.Helpers.UsageTracking
     {
 #if XPF
         // Set at publish time (see SciChartUsageServiceAddress in SciChart.Examples.Demo.Xpf.csproj); local builds fall back to the dev server
-        public string Address => AppContext.GetData("SciChart.Examples.Demo.UsageServiceAddress") as string ?? Properties.Settings.Default.UsageServiceAddress;
+        public string Address => AppContext.GetData("SciChart.Examples.Demo.UsageServiceAddress") as string ?? "http://licensing.scichart.com";
 #else
-        public string Address => Properties.Settings.Default.UsageServiceAddress;
+        public string Address => "http://licensing.scichart.com";
 #endif
     } 
 }

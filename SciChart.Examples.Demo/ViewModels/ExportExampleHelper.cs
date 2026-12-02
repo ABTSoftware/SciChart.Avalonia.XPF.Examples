@@ -22,11 +22,11 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
-using SciChart.Charting.Visuals;
 using SciChart.Core.Utility;
 using SciChart.Examples.Demo.Helpers;
 using SciChart.Examples.Demo.Helpers.Navigation;
 using SciChart.Examples.Demo.Helpers.ProjectExport;
+using SciChart.Examples.ExternalDependencies.Helpers;
 
 namespace SciChart.Examples.Demo.ViewModels
 {
@@ -70,7 +70,7 @@ namespace SciChart.Examples.Demo.ViewModels
             if (SciChartRuntimeInfo.IsXPF) return;
 
             var enumerator = module.Examples.Select(x => x.Value).GetEnumerator();
-            var basePath = DirectoryHelper.GetPathForExport(DefaultExportPath);
+            var basePath = PathHelper.BrowseDirectoryPath(DefaultExportPath);
 
             if (string.IsNullOrEmpty(basePath)) return;
 
@@ -128,6 +128,8 @@ namespace SciChart.Examples.Demo.ViewModels
 
         private static void ExportExampleToSolution(ref string lastGroup, Example example)
         {
+            if (SciChartRuntimeInfo.IsXPF) return;
+
             string projectName = ProjectWriter.WriteProject(example, _exportPath + @"\", TryAutomaticallyFindAssemblies());
 
             if (!File.Exists(ScriptPath))

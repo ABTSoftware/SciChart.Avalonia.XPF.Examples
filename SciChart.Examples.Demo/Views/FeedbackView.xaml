@@ -40,7 +40,7 @@
                 <TextBlock Grid.Row="0"
                            FontFamily="Segoe UI"
                            FontSize="16"
-                           FontWeight="SemiBold"
+                           Style="{StaticResource HeadingTextBlockStyle}"
                            Text="Feedback"
                            Margin="20,0"
                            HorizontalAlignment="Left"
@@ -116,7 +116,7 @@
                                    Text="Thank you for your feedback!" 
                                    Foreground="{DynamicResource HyperlinkAlternativeForegroundBrush}"
                                    FontSize="12"
-                                   FontWeight="SemiBold"
+                                   Style="{StaticResource HeadingTextBlockStyle}"
                                    HorizontalAlignment="Left"
                                    VerticalAlignment="Center"
                                    Visibility="{Binding OnSubmitted, Converter={StaticResource b2vConverter}}"/>

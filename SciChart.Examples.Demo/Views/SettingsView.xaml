@@ -16,10 +16,9 @@
         <c:InverseBooleanConverter x:Key="InverseBoolConverter"/>
         <c:RendererTypeToDisplayNameConverter x:Key="RendererConverter"/>
 
-        <Style x:Key="SettingsGroupHeaderStyle" TargetType="{x:Type TextBlock}">
+        <Style x:Key="SettingsGroupHeaderStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource HeadingTextBlockStyle}">
             <Setter Property="Margin" Value="0,10,0,5"/>
             <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SettingsViewForegroundBrush}"/>
         </Style>
 
@@ -62,7 +61,7 @@
                            Grid.Column="0"
                            FontFamily="Segoe UI"
                            FontSize="20"
-                           FontWeight="SemiBold"
+                           Style="{StaticResource HeadingTextBlockStyle}"
                            Margin="20,0"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
@@ -112,8 +111,7 @@
                                   ToolTip="Render all examples using the High Speed renderer plugin"
                                   s:ToggleButtonExtensions.GroupName="SettingsRenderGroup"
                                   Style="{StaticResource SettingsCheckBoxStyle}"
-                                  IsChecked="{Binding SelectedRenderer, Mode=TwoWay, Converter={StaticResource RendererConverter}, ConverterParameter='HighSpeedRenderSurface'}"
-                                  Visibility="{Binding IsSoftwareRendererVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                  IsChecked="{Binding SelectedRenderer, Mode=TwoWay, Converter={StaticResource RendererConverter}, ConverterParameter='HighSpeedRenderSurface'}"/>
 
                         <CheckBox Margin="0,5"
                                   Content="Software (High Quality)"
@@ -121,7 +119,7 @@
                                   s:ToggleButtonExtensions.GroupName="SettingsRenderGroup"
                                   Style="{StaticResource SettingsCheckBoxStyle}"
                                   IsChecked="{Binding SelectedRenderer, Mode=TwoWay, Converter={StaticResource RendererConverter}, ConverterParameter='HighQualityRenderSurface'}"
-                                  Visibility="{Binding IsSoftwareRendererVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                  Visibility="{Binding IsHighQualityRendererVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                         <CheckBox x:Name="vxRendererCheckbox"
                                   Margin="0,5"
@@ -338,6 +336,10 @@
                                     Visibility="{Binding IsDeveloperMode,
                                                  Source={x:Static ext:DeveloperModManager.Manage},
                                                  Converter={StaticResource BoolToVisibilityConverter}}">
+
+                            <!-- Dev tools buttons (Test Suite). Empty in the deployed Demo -->
+                            <ContentControl Focusable="False"
+                                            Content="{Binding DevToolsDevModeButtons, Mode=OneWay}"/>
 
                             <Button ToolTip="Force a GC Collect"
                                     Command="{Binding ParentViewModel.GCCollectCommand}"

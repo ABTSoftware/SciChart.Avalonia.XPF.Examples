@@ -95,7 +95,7 @@
                            Grid.ColumnSpan="5"
                            FontFamily="Segoe UI"
                            FontSize="16"
-                           FontWeight="SemiBold"
+                           Style="{StaticResource HeadingTextBlockStyle}"
                            Text="SciChart Navigation"
                            Margin="20,0"
                            HorizontalAlignment="Left"
